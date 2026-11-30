@@ -44,7 +44,7 @@ internal object NewPipeDirectDownloader {
         url: String,
         requestedFormat: MediaFormat,
         title: String,
-        audioLanguage: String,
+        audioLanguage: String?,
         outputDir: File,
         isCancelled: () -> Boolean,
         onProgress: (fraction: Float, doneBytes: Long, totalBytes: Long, status: String) -> Unit
@@ -53,7 +53,7 @@ internal object NewPipeDirectDownloader {
             ?: error("No NewPipe service available for URL")
         val info = StreamInfo.getInfo(service, url)
         val wish = AudioWish(
-            language = audioLanguage.takeIf { it.isNotBlank() && it != AudioTracks.ORIGINAL }
+            language = audioLanguage?.takeIf { it.isNotBlank() && it != AudioTracks.ORIGINAL }
                 ?: StreamResolver.wantedLanguage(AudioTracks.ORIGINAL)
         )
         val baseName = safeFileName(title.ifBlank { info.name.orEmpty() })
@@ -171,9 +171,10 @@ internal object NewPipeDirectDownloader {
             { it.format == NewPipeFormat.M4A },
             { it.averageBitrate }
         )
-        if (!wish.language.isNullOrBlank()) {
+        val wantedLang = wish.language?.takeIf { it.isNotBlank() }
+        if (wantedLang != null) {
             val wanted = streams.filter {
-                it.audioLocale?.toLanguageTag()?.startsWith(wish.language, ignoreCase = true) == true
+                it.audioLocale?.toLanguageTag()?.startsWith(wantedLang, ignoreCase = true) == true
             }.maxWithOrNull(order)
             if (wanted != null) return wanted
         }

@@ -1,0 +1,4 @@
+- Fixed nullable audioLanguage parameter signature in NewPipeDirectDownloader.
+- Defaults link reading to NewPipeExtractor (200-400ms extraction) with silent yt-dlp fallback.
+- Pre-warms NewPipeEngine asynchronously and tightens Home launch frame settle cap (250ms).
+- Increases concurrent format reading slots (4) and builds universal CI APKs.

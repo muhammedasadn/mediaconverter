@@ -233,7 +233,7 @@ object DownloadNotificationHelper {
 
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(shortTitle(mediaTitle).ifBlank { "Hazel" })
+            .setContentTitle(shortTitle(mediaTitle).ifBlank { "Media Converter" })
             .setContentText(detail)
             // Stated as a style as well as as content text. Some builders collapse a
             // notification carrying a progress bar down to its title alone, and the figures
@@ -369,7 +369,7 @@ object DownloadNotificationHelper {
 
         val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(shortTitle(mediaTitle).ifBlank { "Hazel" })
+            .setContentTitle(shortTitle(mediaTitle).ifBlank { "Media Converter" })
             .setContentText(detail)
             .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
             .setSubText(if (progress in 1..100) "$progress%" else null)
