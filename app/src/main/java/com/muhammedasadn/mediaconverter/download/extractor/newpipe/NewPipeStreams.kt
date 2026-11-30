@@ -135,6 +135,10 @@ internal object NewPipeStreams {
     internal fun headersFor(streamUrl: String): Map<String, String> {
         val localization = NewPipe.getPreferredLocalization()
         val agent = when {
+            YoutubeParsingHelper.isAndroidStreamingUrl(streamUrl) ->
+                YoutubeParsingHelper.getAndroidUserAgent(localization)
+            YoutubeParsingHelper.isIosStreamingUrl(streamUrl) ->
+                YoutubeParsingHelper.getIosUserAgent(localization)
             YoutubeParsingHelper.isVisionOsStreamingUrl(streamUrl) ->
                 YoutubeParsingHelper.getVisionOsUserAgent(localization)
             else -> NewPipeDownloader.USER_AGENT

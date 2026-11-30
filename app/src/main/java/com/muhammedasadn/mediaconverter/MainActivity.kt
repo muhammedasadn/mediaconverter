@@ -234,9 +234,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private const val HOME_SMOOTH_FRAMES = 3
+private const val HOME_SMOOTH_FRAMES = 2
 private const val SMOOTH_FRAME_NS = 24_000_000L
-private const val HOME_SETTLE_LIMIT_NS = 700_000_000L
+private const val HOME_SETTLE_LIMIT_NS = 250_000_000L
 
 /** Whether the system plays animations; Android 7 has no direct call, so its setting is read. */
 private fun android.content.Context.animatorsEnabled(): Boolean =

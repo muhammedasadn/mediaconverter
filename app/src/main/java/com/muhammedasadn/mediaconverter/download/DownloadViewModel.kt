@@ -3756,7 +3756,7 @@ class DownloadViewModel : ViewModel() {
         val URL_PATTERN = Regex("^https?://.+", RegexOption.IGNORE_CASE)
 
         /** Format reads allowed to run together; see [resolveFormats]. */
-        private const val FORMAT_READS_AT_ONCE = 3
+        private const val FORMAT_READS_AT_ONCE = 4
 
         /** The most items Instant reads one by one before downloading a collection. */
         private const val INSTANT_FULL_READS = 25

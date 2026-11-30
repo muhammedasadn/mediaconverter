@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
  */
 object NewPipeEngine {
 
+    fun warmUp() = NewPipeLister.ensureStarted()
+
     /** Whether NewPipe knows this address as a single item. Decided without a request. */
     fun handlesStream(url: String): Boolean = NewPipeLister.handlesStream(url)
 

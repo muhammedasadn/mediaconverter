@@ -131,6 +131,7 @@ class HazelApp : Application(), SingletonImageLoader.Factory {
             try {
                 YoutubeDL.getInstance().init(this@HazelApp)
                 FFmpeg.getInstance().init(this@HazelApp)
+                com.muhammedasadn.mediaconverter.download.extractor.newpipe.NewPipeEngine.warmUp()
                 // A binary cut short by an older build's in-place update fails every run,
                 // so it is replaced with the bundled copy before anything uses it.
                 YtDlpUpdater.ensureValidBinary(this@HazelApp)

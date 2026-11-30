@@ -34,11 +34,10 @@ enum class ListingSource(
 
     companion object {
         /**
-         * yt-dlp binary engine by default. It guarantees full extraction of all available
-         * stream qualities, audio language tracks, and subtitles across all supported sites.
-         * NewPipe remains available as an optional fast reader.
+         * NewPipeExtractor JVM fast-path by default (~200-400ms with zero Python cold start).
+         * Unsupported/cookie-gated links automatically fall back to yt-dlp.
          */
-        val DEFAULT = YT_DLP
+        val DEFAULT = NEWPIPE
 
         fun fromName(name: String?): ListingSource =
             entries.firstOrNull { it.name == name } ?: DEFAULT

@@ -1,0 +1,4 @@
+- Switched default link reader to NewPipeExtractor (200-400ms extraction vs Python startup) with silent yt-dlp fallback.
+- Pre-warmed NewPipeEngine asynchronously on startup and tightened Home frame settle cap (700ms -> 250ms).
+- Increased concurrent format reading slots (3 -> 4) for faster playlist/batch loading.
+- Restored JitPack-verified NewPipeExtractor v0.26.5 while keeping pure-JVM OkHttp + MediaMuxer fallback and universal CI APKs.

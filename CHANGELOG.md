@@ -5,6 +5,13 @@ All notable changes to Hazel are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.22] - 2026-11-30
+### Optimized & Fixed
+- Switched default `ListingSource` to `NewPipeExtractor` (`v0.26.5`) for ~200–400 ms YouTube/SoundCloud/Bandcamp link resolution (with silent automatic fallback to `yt-dlp`).
+- Pre-warmed `NewPipeEngine` asynchronously during background initialization so first link paste/search has zero cold-start penalty.
+- Reduced Home launch frame settle cap (`700 ms` -> `250 ms`, `3` -> `2` smooth frames) and bumped concurrent format reads (`3` -> `4`).
+- Retained pure-JVM `NewPipeDirectDownloader` (`OkHttp` + `MediaMuxer`) fallback and universal CI debug APK artifact (`v0.26.5` restored for JitPack compatibility).
+
 ## [1.2.21] - 2026-11-28
 ### Fixed & Improved
 - Upgraded `NewPipeExtractor` from `v0.26.5` to `v0.27.1` to restore YouTube n-sig/client stream extraction and playback.
