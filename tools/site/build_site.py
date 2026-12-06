@@ -99,8 +99,8 @@ FOOTER = f'''<footer>
         <li><a href="https://github.com/muhammedasadn/mediaconverter/issues">Report a problem</a></li>
       </ul></div>
       <div><h4>Get it</h4><ul>
-        <li><a href="{RELEASES}">GitHub Releases</a></li>
-        <li><a href="https://f-droid.org/packages/com.muhammedasadn.mediaconverter/">F-Droid</a></li>
+        <li><a href="{RELEASES}">Android Releases</a></li>
+        <li><a href="https://github.com/muhammedasadn/mediaconverter-desktop/releases/latest">Desktop Releases</a></li>
         <li><a href="index.html#install">Check your download</a></li>
       </ul></div>
       <div><h4>Project</h4><ul>
