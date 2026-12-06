@@ -76,6 +76,18 @@ when it is at least 80% translated. A new language can be merged at any percenta
 app already uses whatever is translated. When the translations check prints
 `note: xx is 85% translated and could be listed`, add that language to both files.
 
+## Release Signing (Required for `*-stable.apk` / Play Protect Trust)
+
+If `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` are not configured in GitHub Actions Secrets, `release.yml` falls back to `assembleGithubDebug` (`*-debug.apk`), which triggers Google Play Protect warnings on user devices because debuggable/debug-signed APKs are blocked when sideloaded from browsers.
+
+Run once on your local machine to generate a permanent signing key (kept outside Git):
+
+```powershell
+.\tools\release\setup_signing.ps1
+```
+
+Then upload the 4 printed secrets in GitHub (**Settings → Secrets and variables → Actions**). Future tagged releases (`v*`) will automatically build properly signed `*-stable.apk` files instead of `*-debug.apk`. Once signed, submit the APK or distribute via Google Play / F-Droid so Google Play Protect recognizes your release key.
+
 ## Also in this folder
 
 `fastlane_yaml_checker/` checks the store text and the F-Droid recipe. It has its own
