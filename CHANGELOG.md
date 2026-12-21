@@ -5,6 +5,12 @@ All notable changes to Hazel are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.24] - 2026-12-21
+### Added & Hardened
+- Added pure-JVM `InstagramImageExtractor` (`OkHttp` + JSON/embed/OpenGraph parsing) so Instagram photo posts and multi-photo carousels download directly without Python cold-start latency.
+- Auto-routes Instagram photo/carousel links pasted on Home or shared via the default Share target straight into the Gallery downloader instead of reporting no video formats.
+- Hardened `GalleryDlEngine` JSON escaping for `ffmpeg_location`, enforced HTTPS-only Meta/Instagram CDN allowlisting, `image/*` Content-Type validation, atomic `.part` writes, and a 25 MB per-image cap.
+
 ## [1.2.23] - 2026-11-30
 ### Fixed & Optimized
 - Fixed nullable `audioLanguage: String?` type mismatch in `NewPipeDirectDownloader` / `NewPipeEngine`.

@@ -1,0 +1,3 @@
+- Added direct Instagram photo and carousel downloads via pure-JVM extractor.
+- Auto-routes Instagram photo links from Home and Share straight to Gallery.
+- Hardened CDN allowlisting, Content-Type checks, 25 MB cap, and JSON escaping.
