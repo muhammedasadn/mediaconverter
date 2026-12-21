@@ -249,9 +249,16 @@ class ShareOverlayActivity : ComponentActivity() {
                         val readHere = state.url == url
                         val results = if (readHere) state.results else emptyList()
                         val failure = state.errorLog?.takeIf { readHere && !state.isFetching }
+                        val isInstagramPhotoFallback = mode == ShareMode.VIDEO && failure != null &&
+                            com.muhammedasadn.mediaconverter.gallery.InstagramImageExtractor.isImageOnlyFailure(url, failure)
                         // A link on the failed list that fails to read again keeps its entry,
                         // with this attempt's log in place of the last one.
-                        LaunchedEffect(failure) {
+                        LaunchedEffect(failure, isInstagramPhotoFallback) {
+                            if (isInstagramPhotoFallback) {
+                                downloadViewModel.clearErrorLog()
+                                mode = ShareMode.IMAGES
+                                return@LaunchedEffect
+                            }
                             val log = failure ?: return@LaunchedEffect
                             com.muhammedasadn.mediaconverter.data.FailedDownloadRepository.refreshLog(applicationContext, url, log)
                         }
@@ -286,7 +293,7 @@ class ShareOverlayActivity : ComponentActivity() {
                                 onTune = { openInApp("processing") }
                             )
 
-                            failure != null -> NoResultsDialog(
+                            failure != null && !isInstagramPhotoFallback -> NoResultsDialog(
                                 message = failure,
                                 link = url,
                                 canFetchCookies = com.muhammedasadn.mediaconverter.ui.screens.download.isCookieRelated(failure),

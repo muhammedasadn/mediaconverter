@@ -55,21 +55,38 @@ object GalleryDlEngine {
      * page, and the files of its first [postLimit] posts are read.
      */
     suspend fun list(context: Context, url: String, postLimit: Int? = null): GalleryListing {
+        val isSingleInstagramPost = postLimit == null && InstagramImageExtractor.isInstagramPostUrl(url)
         val output = StringBuilder()
         val args = if (postLimit == null) listOf("--dump-json")
         else listOf("--resolve-json", "--post-range", "1-$postLimit", "--child-range", "1-$postLimit")
-        run(context, listOf(url), args) { line ->
-            if (output.length + line.length > LISTING_MAX_CHARS) {
-                throw GalleryDlException(GalleryDlException.Kind.OTHER, "listing too large")
+        try {
+            run(context, listOf(url), args) { line ->
+                if (output.length + line.length > LISTING_MAX_CHARS) {
+                    throw GalleryDlException(GalleryDlException.Kind.OTHER, "listing too large")
+                }
+                output.append(line).append('\n')
             }
-            output.append(line).append('\n')
+            // A download usually follows a read: have gallery-dl loaded for it.
+            GallerySpare.warm(context)
+            val listing = GalleryListing.parse(output.toString())
+            val error = listing.error
+            if (error != null && listing.isEmpty) throw readError(context, url, error)
+            if (listing.isEmpty && isSingleInstagramPost) {
+                runCatching { InstagramImageExtractor.list(url) }.getOrNull()
+                    ?.takeIf { !it.isEmpty }
+                    ?.let { return it }
+            }
+            return listing
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (isSingleInstagramPost) {
+                runCatching { InstagramImageExtractor.list(url) }.getOrNull()
+                    ?.takeIf { !it.isEmpty }
+                    ?.let { return it }
+            }
+            throw e
         }
-        // A download usually follows a read: have gallery-dl loaded for it.
-        GallerySpare.warm(context)
-        val listing = GalleryListing.parse(output.toString())
-        val error = listing.error
-        if (error != null && listing.isEmpty) throw readError(context, url, error)
-        return listing
     }
 
     /**
@@ -122,7 +139,45 @@ object GalleryDlEngine {
                 }
             }
             var fetched = 0
-            if (media) run(context, files?.takeIf { it.isNotEmpty() } ?: listOf(url), args) { onFetched(++fetched) }
+            if (media) {
+                val directInstagramUrls = files?.takeIf {
+                    it.isNotEmpty() && it.all(InstagramImageExtractor::isAllowedCdnUrl)
+                }
+                if (directInstagramUrls != null) {
+                    val stem = InstagramImageExtractor.extractShortcode(url)
+                        ?.let { "instagram_$it" } ?: "instagram"
+                    fetched = InstagramImageExtractor.downloadImages(
+                        directInstagramUrls,
+                        work,
+                        stem = stem,
+                        onFetched = onFetched
+                    )
+                } else {
+                    try {
+                        run(context, files?.takeIf { it.isNotEmpty() } ?: listOf(url), args) { onFetched(++fetched) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (!InstagramImageExtractor.isInstagramPostUrl(url)) throw e
+                        val fallbackListing = InstagramImageExtractor.list(url)
+                        val selected = if (!indexes.isNullOrEmpty()) {
+                            val wanted = indexes.toSet()
+                            fallbackListing.items.filter { it.index in wanted }
+                        } else {
+                            fallbackListing.items
+                        }
+                        if (selected.isEmpty()) throw e
+                        val stem = InstagramImageExtractor.extractShortcode(url)
+                            ?.let { "instagram_$it" } ?: "instagram"
+                        fetched = InstagramImageExtractor.downloadImages(
+                            selected.map { it.url },
+                            work,
+                            stem = stem,
+                            onFetched = onFetched
+                        )
+                    }
+                }
+            }
             withContext(Dispatchers.IO) {
                 if (chosen.embedCaption && caption.isNotBlank()) {
                     work.walkTopDown().filter { it.isFile && CaptionMetadata.canEmbed(it) }.forEach { file ->
@@ -270,12 +325,17 @@ object GalleryDlEngine {
     /** `python -m gallery_dl` at the head of every run's command; a spare gets what follows. */
     private const val COMMAND_PREFIX = 3
 
-    private fun fixedOptions(context: Context, runtime: PythonRuntime): List<String> = listOf(
-        "--config-ignore",
-        "--cache-file", File(context.cacheDir, "gallery-dl.sqlite3").absolutePath,
-        "--option", "downloader.ytdl.module=yt_dlp",
-        "--option", "downloader.ytdl.raw-options={\"ffmpeg_location\": \"${runtime.ffmpeg.absolutePath}\"}"
-    )
+    private fun fixedOptions(context: Context, runtime: PythonRuntime): List<String> {
+        val ytdlOptions = org.json.JSONObject()
+            .put("ffmpeg_location", runtime.ffmpeg.absolutePath)
+            .toString()
+        return listOf(
+            "--config-ignore",
+            "--cache-file", File(context.cacheDir, "gallery-dl.sqlite3").absolutePath,
+            "--option", "downloader.ytdl.module=yt_dlp",
+            "--option", "downloader.ytdl.raw-options=$ytdlOptions"
+        )
+    }
 
     private fun execute(
         context: Context,

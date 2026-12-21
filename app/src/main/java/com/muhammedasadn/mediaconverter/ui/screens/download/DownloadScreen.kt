@@ -172,6 +172,16 @@ fun DownloadScreen(
     val state by downloadViewModel.state.collectAsState()
     val formatsReading by downloadViewModel.formatsReading.collectAsState()
     val formatReadErrors by downloadViewModel.formatReadErrors.collectAsState()
+    val galleryRedirect by downloadViewModel.galleryRedirect.collectAsState()
+
+    LaunchedEffect(galleryRedirect) {
+        val link = galleryRedirect ?: return@LaunchedEffect
+        downloadViewModel.clearGalleryRedirect()
+        com.muhammedasadn.mediaconverter.gallery.GalleryRequests.send(
+            com.muhammedasadn.mediaconverter.gallery.GalleryRequest.Links(listOf(link))
+        )
+        onOpenGallery()
+    }
 
     val options by remember(context) { SettingsRepository.getDownloadOptions(context) }
         .collectAsState(initial = DownloadOptions())

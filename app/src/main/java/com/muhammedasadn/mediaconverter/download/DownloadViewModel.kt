@@ -269,6 +269,14 @@ class DownloadViewModel : ViewModel() {
     private val _signInNeeded = MutableStateFlow<SignInNeeded?>(null)
     val signInNeeded: StateFlow<SignInNeeded?> = _signInNeeded.asStateFlow()
 
+    /** Emitted when a single pasted Instagram photo/carousel link should open in Gallery. */
+    private val _galleryRedirect = MutableStateFlow<String?>(null)
+    val galleryRedirect: StateFlow<String?> = _galleryRedirect.asStateFlow()
+
+    fun clearGalleryRedirect() {
+        _galleryRedirect.value = null
+    }
+
     /** The link the user left to sign in for, read again when they come back. */
     @Volatile private var signingInFor: MediaInfo? = null
 
@@ -1000,6 +1008,17 @@ class DownloadViewModel : ViewModel() {
                         app, message, signInUrl = signInTargetFor(lastFailure, valid.first())
                     )
                 }
+                return@launch
+            }
+
+            if (resolved.isEmpty() && valid.size == 1 &&
+                com.muhammedasadn.mediaconverter.gallery.InstagramImageExtractor.isImageOnlyFailure(
+                    valid.first(),
+                    lastFailure
+                )
+            ) {
+                _state.update { s -> s.copy(isFetching = false, errorLog = null, error = null) }
+                _galleryRedirect.value = valid.first()
                 return@launch
             }
 
